@@ -119,8 +119,8 @@ Three tables, all created idempotently in `db.InitDB()`:
 ```sql
 CREATE TABLE tasks (
     id TEXT PRIMARY KEY,
-    last_run TEXT,        -- RFC3339 timestamp, NULL if never completed
-    start_time TEXT,      -- RFC3339 timestamp, NULL if not currently running
+    last_run TEXT,        -- RFC3339 timestamp, NULL if not completed since the last start
+    start_time TEXT,      -- RFC3339 timestamp of the last start, kept after done
     duration INTEGER      -- Most recently used `check --duration`, in seconds
 );
 
@@ -165,7 +165,8 @@ used, so databases created by it work unchanged.
    `db.LogRetention()` (30 days by default); it does nothing when retention is
    `off`.
 5. The result is handed to the appropriate renderer:
-   - Plain printf for `start`/`done`/`check`/`clear`/`delete`/`reset`.
+   - Plain printf for `start`/`done`/`check`/`archive`/`set-retention`/`clear`/
+     `delete`/`reset`.
    - `display.WriteTaskLogs` for `logs`.
    - `display.WriteTaskStatusJSON` for `status --json`.
    - `tui.RunTUI` for `status` (default).
