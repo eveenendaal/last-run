@@ -54,7 +54,7 @@ A command that finds the database locked by another process SHALL wait up to 5 s
 
 ### Requirement: Log retention
 
-Every `done` SHALL delete the log entries, of every task, that are older than the retention period: 30 days unless `set-retention` or the settings editor says otherwise. A retention of `off` or `0` MUST turn that cleanup off.
+Every `done` SHALL delete the log entries, of every task, that are older than the retention period: 30 days unless `set-retention` or the settings editor says otherwise. A retention of `off` or `0` MUST turn that cleanup off, and a negative one MUST be refused.
 
 #### Scenario: Default retention
 
@@ -65,6 +65,11 @@ Every `done` SHALL delete the log entries, of every task, that are older than th
 
 - **WHEN** retention is `off` and `done` runs
 - **THEN** no entry is deleted
+
+#### Scenario: A negative retention
+
+- **WHEN** `set-retention -- -5d` runs
+- **THEN** it fails and the retention stays as it was
 
 ### Requirement: Copies never overwrite
 

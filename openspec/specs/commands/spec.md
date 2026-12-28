@@ -80,7 +80,7 @@ Every failure SHALL exit 1 with a message on stderr, with or without `--quiet`. 
 
 ### Requirement: Duration format
 
-A duration SHALL be a whole number followed by `h`, `d`, `w` or `m`: hours, days, weeks and months of 30 days. A number without a unit, or any other unit, MUST be refused.
+A duration SHALL be a whole number followed by `h`, `d`, `w` or `m`: hours, days, weeks and months of 30 days. A number without a unit, any other unit, or a negative number MUST be refused.
 
 #### Scenario: Months
 

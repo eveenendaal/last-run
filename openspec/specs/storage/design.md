@@ -66,6 +66,7 @@ turns that into 0, and a missing or unreadable value into
 validates it: an unreadable value would silently mean 30 days. `autoArchive` in
 `internal/cli/cli.go` does the deleting after `done`.
 
-`SetLogRetention` accepts what `ParseDuration` accepts, negative numbers
-included. A negative retention puts the cutoff in the future, and every `done`
-then deletes the whole log.
+A retention must never come out negative: the cutoff would be in the future, and
+every `done` would delete the whole log. `ParseDuration` refuses a negative
+number, and one so large that it overflows into one. A negative value that an
+older version stored is unreadable now, so it means 30 days.

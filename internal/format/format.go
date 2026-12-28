@@ -3,6 +3,7 @@ package format
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 	"time"
@@ -16,23 +17,23 @@ const rfc3339Layout = "2006-01-02T15:04:05.999999999-07:00"
 // ParseDuration parses a human-readable duration string into a time.Duration.
 //
 // Accepted suffixes: h (hours), d (days), w (weeks), m (months = 30 days).
-// A bare number, an unknown suffix, or an unparseable value is an error.
+// A bare number, an unknown suffix, or an unparseable value is an error, and so
+// is a negative number or one too large for a time.Duration (some 292 years): a
+// period that comes out negative puts a log cutoff in the future, which deletes
+// every entry instead of the old ones.
 func ParseDuration(durationStr string) (time.Duration, error) {
-	if s, ok := strings.CutSuffix(durationStr, "h"); ok {
-		if hours, err := strconv.ParseInt(s, 10, 64); err == nil {
-			return time.Duration(hours) * time.Hour, nil
+	const day = 24 * time.Hour
+	for _, unit := range []struct {
+		suffix string
+		length time.Duration
+	}{{"h", time.Hour}, {"d", day}, {"w", 7 * day}, {"m", 30 * day}} {
+		s, ok := strings.CutSuffix(durationStr, unit.suffix)
+		if !ok {
+			continue
 		}
-	} else if s, ok := strings.CutSuffix(durationStr, "d"); ok {
-		if days, err := strconv.ParseInt(s, 10, 64); err == nil {
-			return time.Duration(days) * 24 * time.Hour, nil
-		}
-	} else if s, ok := strings.CutSuffix(durationStr, "w"); ok {
-		if weeks, err := strconv.ParseInt(s, 10, 64); err == nil {
-			return time.Duration(weeks) * 7 * 24 * time.Hour, nil
-		}
-	} else if s, ok := strings.CutSuffix(durationStr, "m"); ok {
-		if months, err := strconv.ParseInt(s, 10, 64); err == nil {
-			return time.Duration(months*30) * 24 * time.Hour, nil
+		n, err := strconv.ParseInt(s, 10, 64)
+		if err == nil && n >= 0 && n <= int64(math.MaxInt64/unit.length) {
+			return time.Duration(n) * unit.length, nil
 		}
 	}
 

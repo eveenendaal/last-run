@@ -45,7 +45,8 @@ ordered by ID, and `--sort` is neither used nor checked with `--json`.
 ## Durations
 
 `ParseDuration` takes one number and one suffix, and `m` is months (30 days),
-not minutes. It doesn't refuse a negative number.
+not minutes. It refuses a negative number, and one too large to hold (over some
+292 years), because either would turn a log cutoff into a moment in the future.
 
 `ShouldRunTask` calls a task due at exactly the threshold (`>=`), while
 `TaskStatus.Status` calls it due only past it (`>`).

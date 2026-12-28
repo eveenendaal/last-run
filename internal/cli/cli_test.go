@@ -353,6 +353,25 @@ func TestAutoArchiveOnDone(t *testing.T) {
 	}
 }
 
+// A negative retention stored by an older version used to delete the whole log
+// on every done. It counts as invalid now, so the default applies.
+func TestAutoArchiveIgnoresStoredNegativeRetention(t *testing.T) {
+	path := newDBPath(t)
+	withDB(t, path, func(conn *sql.DB) {
+		if err := db.SetSetting(conn, "log_retention", "-5d"); err != nil {
+			t.Fatal(err)
+		}
+		seedRun(t, conn, "job", 40*24*time.Hour)
+		seedRun(t, conn, "job", 5*24*time.Hour)
+	})
+	if _, err := runCLI(t, path, "", "done", "-i", "job"); err != nil {
+		t.Fatal(err)
+	}
+	if n := logCount(t, path); n != 2 { // 40d-old entry removed, 5d-old kept, one added
+		t.Errorf("logs after done = %d, want 2", n)
+	}
+}
+
 func TestSetRetention(t *testing.T) {
 	path := newDBPath(t)
 
@@ -366,6 +385,9 @@ func TestSetRetention(t *testing.T) {
 	}
 	if _, err := runCLI(t, path, "", "set-retention", "forever"); err == nil {
 		t.Error("set-retention forever: want error")
+	}
+	if _, err := runCLI(t, path, "", "set-retention", "--", "-5d"); err == nil {
+		t.Error("set-retention -5d: want error")
 	}
 	if _, err := runCLI(t, path, "", "set-retention"); err == nil {
 		t.Error("set-retention without argument: want error")

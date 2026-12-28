@@ -33,7 +33,9 @@ func TestParseDuration(t *testing.T) {
 		}
 	}
 
-	for _, bad := range []string{"5", "ab", ""} {
+	// A negative period, or one that overflows into one, would put a log cutoff
+	// in the future.
+	for _, bad := range []string{"5", "ab", "", "-5d", "-1h", "-2w", "-3m", "106752d", "9999999d", "9223372036854775807m"} {
 		if _, err := ParseDuration(bad); err == nil {
 			t.Errorf("ParseDuration(%q) expected error, got nil", bad)
 		}
