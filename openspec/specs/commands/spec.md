@@ -38,12 +38,12 @@ A due task SHALL be reported as an ordinary status line and exit status 1, and M
 
 ### Requirement: Failures go to stderr
 
-Every failure SHALL exit 1 with a message on stderr, with or without `--quiet`. A failed `check` therefore exits with the same status as a due one, and only stderr tells them apart.
+Every failure, of any command, SHALL exit 2 with a message on stderr, with or without `--quiet`. Exit status 1 MUST mean only that `check` found a task due.
 
 #### Scenario: A mistyped threshold
 
 - **WHEN** `lastrun --quiet check --id backup --duration soon` runs
-- **THEN** it exits 1
+- **THEN** it exits 2
 - **AND** stderr says the duration is invalid
 
 ### Requirement: Threshold remembered

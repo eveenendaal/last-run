@@ -82,7 +82,7 @@ lastrun done --id my-task
 lastrun status
 
 # In a cron job: only run if the last successful run was more than 24h ago
-lastrun --quiet check --id my-task --duration 24h || run-the-thing
+lastrun --quiet check --id my-task --duration 24h || { [ $? -eq 1 ] && run-the-thing; }
 ```
 
 ## Commands
@@ -104,13 +104,15 @@ The short flag `-i` works everywhere `--id` does.
 ### `check`
 
 Check whether a task is due to run again. Exits **0** if the task ran within
-the threshold, **1** if it's overdue (or has never run, or doesn't exist).
+the threshold, **1** if it's overdue (or has never run, or doesn't exist),
+and **2** if the check itself failed (a mistyped duration, a database that
+can't be opened).
 The duration accepts `h`, `d`, `w`, and `m` suffixes (hours, days, weeks,
 months-of-30-days) — e.g. `24h`, `7d`, `2w`, `3m`.
 
 ```bash
 lastrun check --id backup --duration 24h
-echo $?     # 0 if not yet due, 1 if due
+echo $?     # 0 if not yet due, 1 if due, 2 on error
 ```
 
 The threshold passed to `check` is persisted on the task, so the TUI status

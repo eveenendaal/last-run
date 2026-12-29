@@ -46,7 +46,8 @@ which is rendered with styling by [`charmbracelet/fang`](https://github.com/char
 `check`. The database handle is opened in a `PersistentPreRunE` hook and closed
 when the command finishes. Handlers write to the command's output writer (so
 tests can capture it), and `check` reports "due" by returning `ErrTaskDue`,
-which `Execute` turns into a silent exit status 1.
+which prints nothing and `ExitCode` turns into exit status 1 (any other error
+is 2).
 
 ### `config`
 Loads and saves `$XDG_CONFIG_HOME/lastrun/config.json`, a small JSON file that

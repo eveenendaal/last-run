@@ -25,8 +25,21 @@ import (
 )
 
 // ErrTaskDue is returned by `check` when the task is due. It is not printed;
-// it only makes the process exit non-zero.
+// it only makes the process exit 1.
 var ErrTaskDue = errors.New("task is due")
+
+// ExitCode is the process exit status for the error Execute returned: 0 for
+// success, 1 for a due task and 2 for any failure.
+func ExitCode(err error) int {
+	switch {
+	case err == nil:
+		return 0
+	case errors.Is(err, ErrTaskDue):
+		return 1
+	default:
+		return 2
+	}
+}
 
 // Execute runs the CLI with the given release version.
 func Execute(version string) error {
@@ -220,7 +233,7 @@ func newCheckCmd(app *appContext) *cobra.Command {
 	var id, duration string
 	cmd := &cobra.Command{
 		Use:     "check",
-		Short:   "Check if a task is due to run (exits 1 when due)",
+		Short:   "Check if a task is due to run (exits 1 when due, 2 on error)",
 		GroupID: "workflow",
 		RunE: func(_ *cobra.Command, _ []string) error {
 			if id == "" {

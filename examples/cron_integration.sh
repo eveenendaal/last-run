@@ -5,7 +5,8 @@
 #
 #   1. Gate the job on `lastrun check` so the work only runs if it's been
 #      long enough since the last successful run. `check` exits 1 when the
-#      task is due (or has never run) — perfect for `|| run-the-thing`.
+#      task is due (or has never run), 0 when it isn't and 2 when the check
+#      itself failed.
 #
 #   2. Record start/done around the actual work so `lastrun status` /
 #      `lastrun logs` show timing history. There is no `fail` command:
@@ -17,10 +18,15 @@
 TASK_ID="daily-backup"
 
 # Pattern 1: only run if the task hasn't completed in the last 24h
-if lastrun --quiet check --id "$TASK_ID" --duration 24h; then
-    echo "Backup ran recently — nothing to do."
-    exit 0
-fi
+lastrun --quiet check --id "$TASK_ID" --duration 24h
+case $? in
+    0)
+        echo "Backup ran recently — nothing to do."
+        exit 0
+        ;;
+    1) ;; # due
+    *) exit 1 ;; # the check failed; its message is on stderr
+esac
 
 # Pattern 2: record start, run the work, record done on success
 lastrun --quiet start --id "$TASK_ID"

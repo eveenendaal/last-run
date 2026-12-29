@@ -438,3 +438,25 @@ func TestClearDeleteReset(t *testing.T) {
 		t.Errorf("logs after reset = %d, want 1 (history is kept)", n)
 	}
 }
+
+func TestExitCodeTellsDueFromFailure(t *testing.T) {
+	path := newDBPath(t)
+	for _, tc := range []struct {
+		name string
+		args []string
+		want int
+	}{
+		{"success", []string{"done", "--id", "ran"}, 0},
+		{"not due", []string{"check", "--id", "ran"}, 0},
+		{"due", []string{"check", "--id", "never"}, 1},
+		{"bad duration", []string{"check", "--id", "ran", "--duration", "soon"}, 2},
+		{"missing id", []string{"check"}, 2},
+		{"unknown flag", []string{"check", "--nope"}, 2},
+		{"unknown command", []string{"chek"}, 2},
+	} {
+		_, err := runCLI(t, path, "", tc.args...)
+		if got := ExitCode(err); got != tc.want {
+			t.Errorf("%s: exit %d (%v), want %d", tc.name, got, err, tc.want)
+		}
+	}
+}

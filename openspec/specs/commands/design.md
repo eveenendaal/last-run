@@ -14,19 +14,22 @@ the packages fit together is in
   `ErrDataDirectoryNotFound`, `DurationParseError`.
 - `internal/display/`: ANSI colours, the `logs` table, the JSON snapshot.
 - `cmd/lastrun/main.go` and the root `main.go`: the same entry point twice, so
-  `go build .` at the root works too. Both only call `cli.Execute`, and exit 1
-  when it returns an error. Change them together.
+  `go build .` at the root works too. Both only call `cli.Execute` and exit
+  with `cli.ExitCode` of what it returns. Change them together.
 
 ## Exit statuses
 
 `check` returns the sentinel `ErrTaskDue` when a task is due. `Execute` gives
-`fang` an error handler that prints every error but that one, so a due task
-exits 1 in silence. Never call `os.Exit` in a handler: the tests drive the real
-command tree in-process, and the database is closed by a `defer` in `Execute`
-(cobra skips `PersistentPostRun` when a command fails).
+`fang` an error handler that prints every error but that one, and `ExitCode`
+turns it into 1 and any other error into 2, so a due task exits 1 in silence.
+Never call `os.Exit` in a handler: the tests drive the real command tree
+in-process, and the database is closed by a `defer` in `Execute` (cobra skips
+`PersistentPostRun` when a command fails).
 
-There are only two exit statuses, so `check … || run-the-thing` also runs the
-thing when the database can't be opened.
+Failures of every command exit 2, not only `check`'s: a mistyped subcommand
+fails before `check` is reached and must not read as due. `check … ||
+run-the-thing` still runs the thing on 2; a script that shouldn't has to test
+for 1.
 
 ## Output
 
