@@ -51,6 +51,7 @@ type model struct {
 
 	tasks   []db.TaskStatus
 	cursor  int
+	offset  int // first task row drawn
 	sortCol SortCol
 	sortAsc bool
 
@@ -60,6 +61,7 @@ type model struct {
 	historyTaskID        string
 	historyLogs          []db.LogEntry
 	historyCursor        int
+	historyOffset        int    // first history row drawn
 	historyConfirmDelete string // raw end_time; "" means no confirmation pending
 
 	showHelp    bool

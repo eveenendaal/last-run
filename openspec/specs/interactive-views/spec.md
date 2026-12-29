@@ -16,6 +16,16 @@ The status view SHALL refresh by itself, so elapsed times tick and changes made 
 - **THEN** the view shows it without a key press
 - **AND** the selected task is still selected
 
+### Requirement: The selection stays in view
+
+When the task table or a history has more rows than fit, it SHALL scroll so
+that the selected row is drawn.
+
+#### Scenario: Moving past the bottom
+
+- **WHEN** the last visible row is selected and `j` is pressed
+- **THEN** the table scrolls by one row
+
 ### Requirement: Sorting
 
 The task table SHALL sort by task, status, duration, elapsed time or last run, in either direction, starting with the column named by `--sort` in ascending order. When ascending by duration or last run, tasks without that value MUST come last.

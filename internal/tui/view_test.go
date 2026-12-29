@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"fmt"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -130,5 +131,50 @@ func TestViewSmallTerminal(t *testing.T) {
 	m.Update(tea.WindowSizeMsg{Width: 40, Height: 10})
 	if m.View() == "" {
 		t.Fatal("empty view at small size")
+	}
+}
+
+// TestLongTablesScrollToSelection moves through tables that don't fit and
+// checks that the selected row is always drawn.
+func TestLongTablesScrollToSelection(t *testing.T) {
+	m := testModel(t)
+	m.Update(tea.WindowSizeMsg{Width: 100, Height: 15})
+
+	selected := func() string {
+		t.Helper()
+		for line := range strings.SplitSeq(m.View(), "\n") {
+			if strings.Contains(line, "▶") {
+				return line
+			}
+		}
+		t.Fatalf("selected row not drawn:\n%s", m.View())
+		return ""
+	}
+
+	now := time.Now().UTC()
+	for i := range 30 {
+		m.tasks = append(m.tasks, db.TaskStatus{ID: fmt.Sprintf("task-%02d", i)})
+		m.historyLogs = append(m.historyLogs, db.LogEntry{EndTime: now, ElapsedMs: int64(i+1) * 1000})
+	}
+
+	// Down past the bottom and around to the top, then back up.
+	for _, k := range []string{"j", "k"} {
+		for range len(m.tasks) + 2 {
+			m.Update(key(k))
+			if line := selected(); !strings.Contains(line, m.selectedID()) {
+				t.Fatalf("after %q: want %q selected, got %q", k, m.selectedID(), line)
+			}
+		}
+	}
+
+	m.state = stateHistory
+	for _, k := range []string{"j", "k"} {
+		for range len(m.historyLogs) + 2 {
+			m.Update(key(k))
+			want := fmt.Sprintf("▶ %3d ", m.historyCursor+1)
+			if line := selected(); !strings.Contains(line, want) {
+				t.Fatalf("after %q: want %q, got %q", k, want, line)
+			}
+		}
 	}
 }

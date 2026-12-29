@@ -94,7 +94,10 @@ func (m *model) renderTable(mainH int, now time.Time) string {
 	if len(m.tasks) == 0 {
 		lines = append(lines, lipgloss.NewStyle().Foreground(colDarkGray).Render("No tasks found"))
 	} else {
-		for i, t := range m.tasks {
+		m.offset = tuiutil.Scroll(m.offset, m.cursor, m.pageSize, len(m.tasks))
+		end := min(m.offset+m.pageSize, len(m.tasks))
+		for i := m.offset; i < end; i++ {
+			t := m.tasks[i]
 			marker := "  "
 			if i == m.cursor {
 				marker = "▶ "
@@ -185,7 +188,10 @@ func (m *model) renderHistory(mainH int, now time.Time) string {
 	if len(m.historyLogs) == 0 {
 		lines = append(lines, "  "+lipgloss.NewStyle().Foreground(colDarkGray).Render("No log entries found."))
 	} else {
-		for i, e := range m.historyLogs {
+		m.historyOffset = tuiutil.Scroll(m.historyOffset, m.historyCursor, m.historyPageSize, len(m.historyLogs))
+		end := min(m.historyOffset+m.historyPageSize, len(m.historyLogs))
+		for i := m.historyOffset; i < end; i++ {
+			e := m.historyLogs[i]
 			ago := now.Sub(e.EndTime)
 			marker := "  "
 			if i == m.historyCursor {

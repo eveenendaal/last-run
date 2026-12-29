@@ -104,3 +104,22 @@ func TestPlaceOverlay(t *testing.T) {
 		t.Errorf("middle row = %q, want box content with background margin", lines[2])
 	}
 }
+
+func TestScroll(t *testing.T) {
+	for _, c := range []struct {
+		name                         string
+		offset, cursor, vis, n, want int
+	}{
+		{"fits", 0, 2, 10, 3, 0},
+		{"moves down", 0, 5, 5, 20, 1},
+		{"stays put", 4, 6, 5, 20, 4},
+		{"moves up", 4, 3, 5, 20, 3},
+		{"wraps to end", 0, 19, 5, 20, 15},
+		{"list shrank", 15, 7, 5, 8, 3},
+		{"window grew", 15, 19, 30, 20, 0},
+	} {
+		if got := Scroll(c.offset, c.cursor, c.vis, c.n); got != c.want {
+			t.Errorf("%s: Scroll = %d, want %d", c.name, got, c.want)
+		}
+	}
+}

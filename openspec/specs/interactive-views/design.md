@@ -29,8 +29,9 @@ ascending one reversed.
 The page size for PgUp and PgDn is set while drawing (`renderTable`,
 `renderHistory`), from the height of the panel.
 
-There is no scrolling. `Panel` cuts its content at the panel's height, so with
-more rows than fit the selection can move to a row that isn't drawn.
+`Panel` cuts its content at the panel's height, so both tables draw only the
+rows that fit, from an offset that `tuiutil.Scroll` moves just far enough to
+keep the selection in view.
 
 ## Settings editor
 

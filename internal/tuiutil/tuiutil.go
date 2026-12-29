@@ -40,6 +40,14 @@ func Fit(s string, w int) string {
 	return ansi.Truncate(s, w, "")
 }
 
+// Scroll returns the index of the first row to draw of n rows when only
+// visible of them fit. It stays at offset unless that would leave the cursor
+// outside the window or blank space below the last row.
+func Scroll(offset, cursor, visible, n int) int {
+	offset = max(min(offset, cursor), cursor-visible+1)
+	return max(min(offset, n-visible), 0)
+}
+
 // Panel renders content inside a rounded border, embedding a left title and an
 // optional right-aligned title in the top border (ratatui-style).
 func Panel(width, height int, title, rightTitle string, border lipgloss.Color, content string) string {
